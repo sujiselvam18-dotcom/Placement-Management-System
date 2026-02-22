@@ -1,0 +1,96 @@
+package placementpackage;
+
+import java.sql.*;
+import java.util.Scanner;
+
+public class Staff{
+    static Scanner sc = new Scanner(System.in);
+
+    public static void staffSection() {
+        int choice;
+        do {
+            System.out.println("\n=== STAFF MENU ===");
+         
+            System.out.println("1. Delete Student");
+            System.out.println("2. Post Company Job");
+            System.out.println("3. View All Students");
+            System.out.println("4. Back");
+            System.out.print("Enter your choice: ");
+            choice = sc.nextInt();
+
+            switch (choice) {
+                case 1:deleteStudent();
+                break;
+                case 2: postCompany();
+                break;
+                case 3 :viewAllStudents();
+                break;
+                case 4 : System.out.println("Returning...");
+                break;
+                default : System.out.println("Invalid choice!");
+                break;
+            }
+        } while (choice <=3);
+    }
+
+    private static void deleteStudent() {
+        try (Connection conn = DatabaseConnection.getConnection()) {
+            System.out.print("Enter Student ID to delete: ");
+            int id = sc.nextInt();
+            String sql = "DELETE FROM students WHERE id = ?";
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setInt(1, id);
+            int rows = ps.executeUpdate();
+
+            if (rows > 0)
+                System.out.println("✅ Student deleted!");
+            else
+                System.out.println("⚠️ No student found!");
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    private static void postCompany() {
+        try (Connection conn = DatabaseConnection.getConnection()) {
+            sc.nextLine();
+            System.out.print("Enter Company Name: ");
+            String cname = sc.nextLine();
+            System.out.print("Enter Role: ");
+            String role = sc.nextLine();
+            System.out.print("Enter Package: ");
+            double pkg = sc.nextDouble();
+            System.out.print("Enter CGPA Criteria: ");
+            double criteria = sc.nextDouble();
+
+            String sql = "INSERT INTO companies (companyName, role, package, criteria) VALUES (?, ?, ?, ?)";
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, cname);
+            ps.setString(2, role);
+            ps.setDouble(3, pkg);
+            ps.setDouble(4, criteria);
+            ps.executeUpdate();
+
+            System.out.println("✅ Company added!");
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    private static void viewAllStudents() {
+        try (Connection conn = DatabaseConnection.getConnection();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery("SELECT * FROM students")) {
+
+            System.out.println("\n--- STUDENT LIST ---");
+            while (rs.next()) {
+                System.out.println(rs.getInt("id") + " | " +
+                                   rs.getString("name") + " | " +
+                                   rs.getString("department") + " | " +
+                                   rs.getDouble("cgpa"));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+}

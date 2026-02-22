@@ -1,0 +1,46 @@
+package placementpackage;
+import java.util.*;
+import java.sql.*;
+
+public class Company
+{
+	 static Scanner sc=new Scanner(System.in);
+	 static int choice;
+    public static void viewCompanies() {
+    	
+        try (Connection conn = DatabaseConnection.getConnection();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery("SELECT * FROM companies")) {
+
+            System.out.println("\n--- COMPANY LIST ---");
+            while (rs.next()) {
+                System.out.println("Company: " + rs.getString("companyName") +
+                                   " | Role: " + rs.getString("role") +
+                                   " | Package: " + rs.getDouble("package") +
+                                   " | CGPA Criteria: " + rs.getDouble("criteria"));
+                
+            }
+            do {
+            System.out.println("1.Application Procedure");
+            System.out.println("2.Exit");
+            System.out.println("Enter your choice: ");
+            choice =sc.nextInt();
+            sc.nextLine();
+            switch(choice) {
+            case 1:
+            Student.apply();
+            break;
+            case 2:
+            	System.out.println("you are exiting...");
+            	break;
+            default:
+            	System.out.println("invalid choice");
+            }
+            
+            
+            }while(choice!=2);
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+}

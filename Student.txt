@@ -1,0 +1,205 @@
+package placementpackage;
+import java.util.*;
+
+import java.sql.*;
+public class Student {
+	 static Scanner sc=new Scanner(System.in);
+public static void studentSection() {
+	
+	System.out.println("welcome to Student Menu..");
+	int choice;
+	do {
+	System.out.println("1.Register");
+	System.out.println("2.Login");
+	System.out.println("3.Back");
+	
+
+	System.out.println("Enter Your Choice:");
+	choice=sc.nextInt();
+	sc.nextLine();
+	switch(choice) {
+	case 1:
+		StudentRegister();
+		break;
+	case 2:
+		StudentLogin();
+		break;
+	case 3:
+		System.out.println("you are logedd out");
+		break;
+	default:
+			System.out.println("invalid choice");
+	}
+	}while(choice<=2);
+}
+	public static void StudentRegister() {
+		try {
+		Connection con=DatabaseConnection.getConnection();
+			System.out.println("Enter your Name: ");
+			String stname=sc.nextLine();
+			System.out.println("Enter your Register number: ");
+		    String streg=sc.nextLine();
+			System.out.println("Enter your department: ");
+		    String stdep=sc.nextLine();
+			System.out.println("Enter your Email: ");
+			String stemail=sc.nextLine();
+			System.out.println("Create your password: ");
+			String stpass=sc.nextLine();
+			System.out.println("Enter your CGPA: ");
+			float stcgpa=sc.nextFloat();
+			String sql="insert into Students(name,regNo,department,email,password,cgpa)values(?,?,?,?,?,?)";
+			PreparedStatement ps=con.prepareStatement(sql);
+		
+			ps.setString(1, stname);
+			ps.setString(2, streg);
+			ps.setString(3, stdep);
+			ps.setString(4, stemail);
+			ps.setString(5, stpass);
+			ps.setFloat(6, stcgpa);
+			ps.executeUpdate();
+			System.out.println("Student added successfully");
+			
+			
+		}
+		catch(SQLException e) {
+			System.out.println("cannot insert a row");
+			
+		}
+	}
+		public static void StudentLogin() {
+			try {
+			Connection con=DatabaseConnection.getConnection();
+				System.out.println("Enter your Name: ");
+				String stname=sc.nextLine();
+				System.out.println("Enter your password: ");
+			    String stpass=sc.nextLine();
+				
+				String sql="select * from Students where name=? and password=?";
+				PreparedStatement ps=con.prepareStatement(sql);
+			
+				ps.setString(1, stname);
+				ps.setString(2, stpass);
+				
+				ResultSet rs=ps.executeQuery();
+				if(rs.next()) {
+					System.out.println("welcome "+rs.getString("name"));
+					StudentDashboard(rs.getInt("id"));
+				}
+				else {
+					System.out.println("Invalid Credentials");
+				}
+				
+			}
+			catch(SQLException e) {
+				System.out.println(e);
+				
+			}
+
+}
+		public static void StudentDashboard(int id) {
+			int choice ;
+			do {
+				System.out.println("Student Dashboard");
+				 System.out.println("1. View Profile");
+		            System.out.println("2. Update CGPA");
+		            System.out.println("3. View Companies");
+		            System.out.println("4. Logout");
+		            System.out.print("Enter choice: ");
+		            choice =sc.nextInt();
+		            switch(choice) {
+		          
+		            case 1 -> viewProfile(id);
+	                case 2 -> updateProfile(id);
+	                case 3 -> Company.viewCompanies();
+	                case 4 -> System.out.println("Logging out...");
+	                default -> System.out.println("Invalid choice!");
+				
+			}
+			
+		}while(choice<=3);
+		}
+			private static void viewProfile(int id) {
+		        try (Connection con = DatabaseConnection.getConnection()) {
+		            String sql = "SELECT * FROM Students WHERE id = ?";
+		            PreparedStatement ps = con.prepareStatement(sql);
+		            ps.setInt(1, id);
+		            ResultSet rs = ps.executeQuery();
+
+		            if (rs.next()) {
+		                System.out.println("\n--- PROFILE ---");
+		                System.out.println("Name: " + rs.getString("name"));
+		                System.out.println("RegNo: " + rs.getString("regNo"));
+		                System.out.println("Department: " + rs.getString("department"));
+		                System.out.println("Email: " + rs.getString("email"));
+		                System.out.println("CGPA: " + rs.getDouble("cgpa"));
+		            }
+		        } catch (SQLException e) {
+		            e.printStackTrace();
+		        }
+		    }
+			 private static void updateProfile(int id) {
+			        try (Connection conn = DatabaseConnection.getConnection()) {
+			            System.out.print("Enter new CGPA: ");
+			            double newCgpa = sc.nextDouble();
+			            String sql = "UPDATE Students SET cgpa = ? WHERE id = ?";
+			            PreparedStatement ps = conn.prepareStatement(sql);
+			            ps.setDouble(1, newCgpa);
+			            ps.setInt(2, id);
+			            ps.executeUpdate();
+			            System.out.println("✅ Profile updated successfully!");
+			        } catch (SQLException e) {
+			            e.printStackTrace();
+			        }
+			    }
+	
+
+
+public static void apply() {
+    try {
+        Connection con = DatabaseConnection.getConnection();
+
+        System.out.println("Enter your name : ");
+        String sname = sc.nextLine();  
+        sc.nextLine();// ✅ only one nextLine
+        System.out.println("Enter your register number: ");
+        String sreg = sc.nextLine();
+        System.out.println("Enter your Department: ");
+        String sdep = sc.nextLine();
+        System.out.println("Enter your cgpa: ");
+        double stcgpa = sc.nextDouble();
+
+        String sql = "select * from companies where criteria <= ?";
+        PreparedStatement ps = con.prepareStatement(sql);
+        ps.setDouble(1, stcgpa);
+        ResultSet rs1 = ps.executeQuery();
+
+        String sql1 = "select * from students where regNo = ?";
+        PreparedStatement ps1 = con.prepareStatement(sql1);
+        ps1.setString(1, sreg);
+        ResultSet rs2 = ps1.executeQuery();
+
+        if (rs1.next() && rs2.next()) {
+            String cname = rs1.getString("companyName");
+            String stname = rs2.getString("name");
+            String stdep=rs2.getString("department");
+            String streg=rs2.getString("regNo");
+
+            String sql3 = "insert into appliedjobs(companyname, studentname,department,regno) values (?, ?,?,?)";
+            PreparedStatement ps3 = con.prepareStatement(sql3);
+            ps3.setString(1, cname);   // ✅ Added
+            ps3.setString(2, stname);
+            ps3.setString(3, stdep);
+            ps3.setString(4, streg);// ✅ Added
+            ps3.executeUpdate();
+
+            System.out.println("✅ Successfully applied for a job!");
+        } else {
+            System.out.println("⚠️ You should match the criteria.");
+        }
+    } catch (SQLException e) {
+        System.out.println("❌ Failed to apply to job: " + e.getMessage());
+    }
+}
+}
+
+

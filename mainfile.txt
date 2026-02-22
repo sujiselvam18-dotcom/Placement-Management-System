@@ -1,0 +1,46 @@
+package placementpackage;
+import java.util.*;
+public class PlacementMainProgram {
+
+	public static void main(String[] args) {
+		// TODO Auto-generated method stub
+		Scanner sc=new Scanner(System.in);
+		int choice;
+		do {
+			System.out.println("Placement Management System");
+			System.out.println("Enter your choice");
+			System.out.println("1.Student Login ");
+			System.out.println("2.Staff Login ");
+			System.out.println("3.exit ");
+			
+			
+			System.out.println("Enter your Choice: ");
+			choice =sc.nextInt();
+			switch(choice) {
+			case 1:
+				Student st=new Student();
+				st.studentSection();
+				break;
+			case 2:
+				Staff stf=new Staff();
+				stf.staffSection();
+				break;
+			case 3:
+				System.out.println("you are exited ....Thank You");
+				break;
+			default :
+				System.out.println("Invalid choice...");
+				break;
+			}
+		}while(choice<=2);
+		
+
+
+
+			
+		}
+		
+
+	}
+
+
